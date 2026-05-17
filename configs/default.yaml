@@ -1,0 +1,58 @@
+# 5G RAN Log Analyzer — Configuration
+# =====================================
+
+# Log generation settings (for sample data)
+log_generator:
+  num_entries: 10000
+  num_cells: 4
+  cell_ids: ["Cell-01", "Cell-02", "Cell-03", "Cell-04"]
+  anomaly_ratio: 0.08        # 8% anomalous entries
+  duration_hours: 24
+  gnb_id: "gNB-101"
+  enb_id: "eNB-201"
+
+# Log parser settings
+parser:
+  timestamp_format: "%Y-%m-%d %H:%M:%S.%f"
+  supported_formats: ["gnb", "enb"]
+
+# Feature extraction
+features:
+  window_size: 50            # sliding window for rolling stats
+  time_bucket_seconds: 300   # 5-minute buckets for aggregation
+  kpi_thresholds:
+    rsrp_min: -120           # dBm
+    rsrp_max: -44
+    sinr_min: -5             # dB
+    sinr_max: 30
+    throughput_min: 0        # Mbps
+    throughput_max: 1000
+    rrc_success_rate_min: 0.90
+    handover_success_rate_min: 0.85
+
+# Anomaly detection
+anomaly_detection:
+  algorithms:
+    - isolation_forest
+    - local_outlier_factor
+    - one_class_svm
+  isolation_forest:
+    n_estimators: 100
+    contamination: 0.08
+    random_state: 42
+  local_outlier_factor:
+    n_neighbors: 20
+    contamination: 0.08
+  one_class_svm:
+    kernel: "rbf"
+    nu: 0.08
+
+# Report settings
+report:
+  output_dir: "reports"
+  format: "html"             # html or txt
+  include_charts: true
+
+# Results / figures
+results:
+  output_dir: "results"
